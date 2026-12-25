@@ -1,8 +1,8 @@
 # 构建与接口说明
 
-[返回首页](../README.md) · [图文操作手册](guide.md) · [演示数据](examples/summary.json)
+[返回首页](../README.md) · [图文操作手册](guide.md) · [签名安装](installation.md) · [服务端部署](../Server/README.md) · [完整接口](api.md) · [演示数据](examples/summary.json)
 
-本文对应 PoolMonitor 4.5.1（Build 29）。以下命令均在仓库根目录运行。工程使用系统框架，无需下载第三方 Swift 依赖、创建本地密钥文件或填写任何线上配置。
+本文对应 PoolMonitor 4.6.0（Build 30）。以下命令均在仓库根目录运行。工程使用系统框架，无需下载第三方 Swift 依赖、创建本地密钥文件或填写任何线上配置。
 
 ## 先了解依赖关系
 
@@ -10,11 +10,12 @@
 | --- | --- | --- |
 | PoolMonitor | iPhone 主应用，显示额度、用量、账号、路由与控制台 | Xcode、iOS SDK，真机还需要签名 |
 | PoolMonitorWidget | 读取共享摘要并向系统提交刷新时间线 | 与主应用一致的签名团队和 App Group |
-| PoolMonitor 兼容管理代理 | 提供 `/app/*` 接口，汇总内核状态，校验管理权限 | 自行部署或由管理员提供的受信任服务 |
+| 配套监控服务与网页 | 提供 `/app/summary`、状态、事件、账号详情与可选操作 | Python 3.9+ 标准库，真实模式需要同机 v8 |
+| 既有完整管理代理 | 按需提供路由、测速、插件、配置、内核维护等接口 | 由管理员提供的受信任服务 |
 | CLIProxyAPI | 提供模型路由、凭证管理和原生续期 | 使用与管理代理匹配的版本 |
-| 服务端续期模块 | 在已有额度服务内检查仍可续期的 OAuth 会话 | 可选。需要兼容的额度服务和同机 v8 管理接口 |
+| 服务端续期模块 | 检查仍可续期的 OAuth 会话 | 可选，配置 `PM_RECOVERY=1` |
 
-**依赖边界**　[Server](../Server/README.md) 中有可选续期模块、安装器和测试说明。完整的 `quota_proxy.py` 管理代理需要另行准备。直接部署上游 CLIProxyAPI 或单独运行续期模块都不能提供完整的 `/app/*` 接口。没有管理代理时，可以查看离线示例、渲染预览和运行本地回归测试。
+**依赖边界**　[Server](../Server/README.md) 可独立提供 App 监控所需的摘要及浏览器界面。已使用完整代理时可继续连接它。直接部署上游 CLIProxyAPI 不会自动提供 `/app/*` 接口。没有管理代理时，仍可查看离线示例、渲染预览和运行本地回归测试。
 
 <a name="build"></a>
 ## 运行 iOS 客户端
@@ -40,7 +41,7 @@
 <a name="api"></a>
 ## 管理代理的最小读取接口
 
-App 使用基础地址拼接下面的路径，以 `Authorization: Bearer <管理密钥>` 发送管理认证。基础地址如 `https://pool.example.com`，允许路径前缀。请使用最终的 HTTPS 地址，移除查询参数、片段、用户名和密码。客户端禁止管理接口重定向，建议将管理入口限制在内网、VPN 或有独立访问控制的网关之后。
+App 使用基础地址拼接下面的路径，以 `Authorization: Bearer <应用密钥>` 认证。配套服务使用 `app.key`，上游 v8 的管理密钥仅供服务器读取。基础地址如 `https://pool.example.com`，允许路径前缀。请使用最终的 HTTPS 地址，移除查询参数、片段、用户名和密码。客户端禁止管理接口重定向，建议将管理入口限制在内网、VPN 或有独立访问控制的网关之后。
 
 | 请求 | 用途 |
 | --- | --- |
@@ -53,6 +54,7 @@ App 使用基础地址拼接下面的路径，以 `Authorization: Bearer <管理
 | --- | --- |
 | `updatedAt` | 摘要生成时刻，Unix 时间戳，单位为秒 |
 | `pool` | 健康数、总数及可选的 `session` 和 `weekly` 窗口。`remainingPercent` 用 0 到 100 表示 |
+| `monitor` | 配套服务提供的状态与功能开关。既有完整代理可不返回，见[接口对照表](api.md) |
 | `providerPools` | 可选的多平台额度分组 |
 | `accounts` | 账号数组。`disabled` 与 `healthy` 分别表示停用状态和健康状态 |
 | `tokens` | `today`、`week`、`month`、`allTime` 四个周期，以及 `byModel`、`byAccount` 两个数组 |
@@ -85,7 +87,8 @@ bash scripts/test-pool-layout.sh
 bash scripts/test-pool-menu.sh
 bash scripts/test-pool-navigation.sh
 bash scripts/test-widget-activity.sh
-python3 -B -m unittest discover -s Tests -p 'test_pool_recovery.py'
+bash scripts/test-server-contract.sh
+python3 -B -m unittest discover -s Tests -p 'test_*.py'
 ```
 
 使用 `bash scripts/render-pool-previews.sh` 和 `bash scripts/render-widget-previews.sh` 可以生成其他示例尺寸。文档使用的请求筛选画面另外加入了一条模拟失败记录。重新制作演示时，请始终用虚构数据。

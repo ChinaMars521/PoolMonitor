@@ -29,12 +29,29 @@ struct SettingsView: View {
                                  titles: ["日志", "高级配置", "YAML", "系统"],
                                  icons: ["text.alignleft", "slider.horizontal.3", "doc.text", "gearshape"],
                                  pane: pane)
-                if vm.consoleTab == 0 { logControls(pane) }
+                if vm.consoleTab == 0 {
+                    if vm.permissions != nil {
+                        HStack {
+                            Label("PoolMonitor 服务事件", systemImage: "list.bullet.rectangle")
+                            Spacer()
+                            Button("刷新") { Task { await vm.fetchLogs() } }
+                        }
+                        .font(.subheadline.weight(.medium))
+                    } else { logControls(pane) }
+                }
             } detail: { pane in
                 switch vm.consoleTab {
                 case 0: liveLogsSection
-                case 1: advancedConfigSection(pane)
-                case 2: yamlViewerSection(pane)
+                case 1, 2:
+                    if let capabilities = vm.permissions {
+                        ServiceStatusCard(status: capabilities)
+                        Text("此管理代理不提供在线配置编辑。请在服务器上修改部署参数。")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    } else if vm.consoleTab == 1 {
+                        advancedConfigSection(pane)
+                    } else {
+                        yamlViewerSection(pane)
+                    }
                 default: systemSettingsSection(pane)
                 }
             }
@@ -57,7 +74,7 @@ struct SettingsView: View {
                 } else if tab == 1, !didSeedProxyDraft, let p = vm.summary?.server?.proxyUrl {
                     proxyURLDraft = p
                     didSeedProxyDraft = true
-                } else if tab == 2 && vm.configYaml.isEmpty {
+                } else if tab == 2 && vm.permissions == nil && vm.configYaml.isEmpty {
                     Task { await vm.fetchYaml(includeRaw: false) }
                 }
             }
@@ -122,7 +139,17 @@ struct SettingsView: View {
     @ViewBuilder
     private var liveLogsSection: some View {
         let loggingOn = vm.logsPayload?.loggingToFile ?? vm.summary?.server?.loggingToFile ?? false
-        if !loggingOn {
+        if vm.permissions != nil {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("仅显示当前 PoolMonitor 进程的事件，最多 250 条。")
+                    .font(.caption).foregroundStyle(.secondary)
+                ForEach(Array((vm.logsPayload?.lines ?? []).reversed().enumerated()), id: \.offset) { _, line in
+                    Text(line).font(.caption.monospaced())
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cpaCard()
+        } else if !loggingOn {
             VStack(spacing: 12) {
                 Image(systemName: "terminal").font(.largeTitle).foregroundStyle(.tertiary)
                 Text("服务器尚未开启文件日志").font(.subheadline.weight(.semibold))
@@ -475,7 +502,7 @@ struct SettingsView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("管理密钥 (Management Key)").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    Text("应用访问密钥 / 管理密钥").font(.caption.weight(.medium)).foregroundStyle(.secondary)
                     HStack {
                         if showKey {
                             TextField("管理密钥", text: $managementKey)
@@ -557,6 +584,8 @@ struct SettingsView: View {
                     Text("正在查看只读示例。填写地址与密钥即可连接自己的服务。")
                         .font(.caption).foregroundStyle(.secondary)
                 } else if SharedStore.shared.serverURL.isEmpty {
+                    Text("使用配套服务时填写 PoolMonitor 的应用访问密钥，CLIProxyAPI 管理密钥只留在服务器。")
+                        .font(.caption).foregroundStyle(.secondary)
                     Button("查看离线示例") {
                         statusText = nil
                         serverURL = ""
@@ -570,6 +599,9 @@ struct SettingsView: View {
             }
             .cpaCard()
 
+            if let capabilities = vm.permissions {
+                ServiceStatusCard(status: capabilities)
+            }
             VStack(alignment: .leading, spacing: 14) {
                 Label("外观、小组件与版本", systemImage: "paintbrush.fill").font(.headline)
 
@@ -607,6 +639,7 @@ struct SettingsView: View {
                                 .foregroundStyle(srv.hasUpdate ? .white : PoolPalette.blue)
                         }
                         .buttonStyle(.plain)
+                        .disabled(vm.permissions != nil || vm.isDemo)
                     }
                 }
 
@@ -896,5 +929,49 @@ struct ServerUpdateSheet: View {
         case "failed": return "更新失败"
         default: return "就绪"
         }
+    }
+}
+
+/// Advertised by the included local gateway. Older management proxies omit this object.
+struct ServiceStatusCard: View {
+    let status: MonitorCapabilities
+
+    private func clock(_ raw: TimeInterval?) -> String {
+        guard let raw, raw > 0 else { return "暂无记录" }
+        return Date(timeIntervalSince1970: raw).formatted(date: .abbreviated, time: .shortened)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("服务端状态", systemImage: "server.rack").font(.headline)
+            LabeledContent("数据来源", value: status.modeTitle)
+            LabeledContent("账号启停与刷新", value: status.accountActions ? "允许操作" : "只读")
+            LabeledContent("官方 OAuth 授权", value: status.oauth ? "已开启" : "已关闭")
+            LabeledContent("显示账号邮箱", value: status.emailVisible == true ? "已开启" : "已隐藏")
+            Divider()
+            LabeledContent("用量来源", value: status.usageTitle)
+            if status.usage == "queue" {
+                LabeledContent("上次采集", value: clock(status.lastCollection))
+                LabeledContent("跳过的记录", value: String(status.skippedRecords ?? 0))
+                LabeledContent("费用估算", value: status.pricesConfigured == true ? "按已配置单价" : "未配置单价")
+            }
+            LabeledContent("服务端续期", value: status.recovery ? "已开启" : "未开启")
+            if status.recovery {
+                LabeledContent("上次巡检", value: clock(status.renewal?.lastCheck))
+                LabeledContent("续期尝试 / 确认恢复",
+                               value: "\(status.renewal?.attempts ?? 0) / \(status.renewal?.recovered ?? 0)")
+                if let pause = status.renewal?.pauseUntil, pause > Date().timeIntervalSince1970 {
+                    LabeledContent("限流暂停至", value: clock(pause))
+                }
+            }
+            if let url = URL(string: SharedStore.shared.serverURL + "/"), url.scheme == "https" {
+                Divider()
+                Link(destination: url) { Label("打开网页版控制台", systemImage: "safari") }
+                Text("网页需要单独输入应用密钥，打开链接时不会携带密钥。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .font(.subheadline)
+        .cpaCard()
     }
 }

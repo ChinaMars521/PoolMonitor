@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>PoolMonitor · 服务概览</title>
+  <link href="./dashboard.css" rel="stylesheet">
+  <script src="./dashboard.js" defer></script>
+</head>
+<body>
+<main id="login">
+  <section class="signin">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>PoolMonitor</div>
+    <p class="eyebrow">CLIProxyAPI · 控制台</p>
+    <h1>连接你的服务</h1>
+    <p class="muted">查看剩余额度、活跃账号和请求记录。</p>
+    <form id="connect" autocomplete="off">
+      <label for="key">PoolMonitor 访问密钥</label>
+      <input type="password" id="key" name="access" required autocomplete="off" spellcheck="false" placeholder="输入应用访问密钥">
+      <button class="primary" id="submit" type="submit">进入控制台 <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="error" id="loginError" role="alert"></p>
+    <p class="foot">请使用部署时生成的应用密钥。CLIProxyAPI 管理密钥只保留在服务器上。</p>
+  </section>
+</main>
+<div id="workspace" hidden>
+  <aside>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>PoolMonitor</div>
+    <nav aria-label="工作区">
+      <button data-page="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>总览</button>
+      <button data-page="accounts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8m2 3q4 1 4 5"/></svg>账号</button>
+      <button data-page="usage"><svg viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10H11zM14 2v8h8a9 9 0 0 0-8-8z"/></svg>用量</button>
+      <button data-page="requests"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V6m5 10V9"/></svg>请求</button>
+      <button data-page="status"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.3M7 17.5h.3"/></svg>服务</button>
+    </nav>
+    <div class="asideFoot"><p id="version"></p><small>PoolMonitor · 4.6.0</small></div>
+  </aside>
+  <main class="work">
+    <header><div><p id="stamp" class="eyebrow"></p><h1 id="title">运行总览</h1></div>
+      <div class="actions"><button id="refresh">刷新</button><button id="leave">退出</button></div>
+    </header>
+    <div id="error" class="error" role="alert"></div>
+    <div id="notice" class="notice" hidden></div>
+    <section id="home" class="page">
+      <div class="heading"><h2>剩余额度</h2><select aria-label="额度平台" id="provider"></select></div>
+      <div class="quotas" id="quotas"></div>
+      <div class="tiles" id="totals"></div>
+      <div class="panels">
+        <article><div class="heading"><h2>最近活跃</h2><button class="text" data-go="accounts">全部账号 →</button></div>
+          <p class="muted" id="activityNote"></p><div id="active"></div>
+        </article>
+        <article><div class="heading"><h2>今日用量</h2><button class="text" data-go="requests">请求明细 →</button></div>
+          <p class="muted" id="usageNote"></p><div id="trend"></div>
+        </article>
+      </div>
+    </section>
+    <section id="accounts" class="page" hidden>
+      <div class="filters">
+        <input type="search" id="accountQuery" placeholder="搜索账号或平台" aria-label="搜索账号或平台">
+        <select id="accountFilter" aria-label="账号状态"><option value="">全部状态</option><option value="ok">健康</option><option value="issue">需处理</option><option value="off">停用</option></select>
+      </div>
+      <article><div id="accountRows"></div></article>
+    </section>
+    <section id="usage" class="page" hidden>
+      <div class="heading"><h2>用量与费用</h2>
+        <select id="period" aria-label="统计周期"><option value="today">今日</option><option value="week">近 7 天</option><option value="month">近 30 天</option><option value="allTime">累计</option></select>
+      </div>
+      <div class="tiles" id="usageStats"></div>
+      <article><div class="heading"><h2>Token 构成</h2><button class="text" data-go="requests">请求明细 →</button></div>
+        <p class="muted" id="costNote"></p><div id="composition"></div>
+      </article>
+      <div class="panels">
+        <article><h2>累计模型排行</h2><p class="muted">按 Token 总量排序，点击查看构成。</p><div id="usageModels"></div></article>
+        <article><h2>累计账号排行</h2><p class="muted">按 Token 总量排序，点击查看构成。</p><div id="usageAccounts"></div></article>
+      </div>
+    </section>
+    <section id="requests" class="page" hidden>
+      <div class="filters"><input type="search" id="query" placeholder="搜索账号、模型或请求 ID" aria-label="搜索请求">
+        <label class="checkbox"><input id="failed" type="checkbox">仅失败</label></div>
+      <article><div class="heading"><h2 id="requestCount"></h2><small>最新优先</small></div><div id="records"></div></article>
+    </section>
+    <section id="status" class="page" hidden>
+      <article><div class="heading"><h2>服务端功能</h2><span class="chip" id="mode"></span></div>
+        <dl id="features"></dl></article>
+      <article><div class="heading"><h2>服务事件</h2><button class="text" id="logs">刷新事件</button></div>
+        <p class="muted">此处显示本进程的运行事件，最多保留 250 条。</p><div id="events"></div></article>
+    </section>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="detailTitle">
+  <div class="heading"><h2 id="detailTitle"></h2><button id="close">关闭</button></div>
+  <dl id="detail"></dl><div class="actions" id="operations"></div>
+  <p class="error" id="detailError" role="alert"></p>
+</dialog>
+</body></html>

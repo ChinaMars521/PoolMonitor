@@ -18,6 +18,7 @@ final class PoolViewModel: ObservableObject {
     var inspectedAccount: SubAccount?
     var isLoading = false, isHealthChecking = false, showUpdateSheet = false
     @Published var selectedTab = AppTab.dashboard
+    @Published var consoleTab = 0
     func runQuickHealthCheck() async {}
     func refresh(fresh: Bool) async {}
     func copy(_ value: String, label: String) {}

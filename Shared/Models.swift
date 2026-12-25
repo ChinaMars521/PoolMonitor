@@ -11,6 +11,37 @@ struct AppSummary: Codable {
     let accounts: [SubAccount]
     let tokens: TokenStats
     let server: ServerSnapshot?
+    // Absent on existing full-featured management proxies.
+    var monitor: MonitorCapabilities? = nil
+}
+
+struct MonitorCapabilities: Codable {
+    struct Renewal: Codable {
+        let lastCheck: TimeInterval?
+        let attempts: Int?
+        let recovered: Int?
+        let pauseUntil: TimeInterval?
+    }
+
+    let mode: String
+    let accountActions: Bool
+    let oauth: Bool
+    let recovery: Bool
+    let usage: String
+    let lastCollection: TimeInterval?
+    let skippedRecords: Int?
+    let pricesConfigured: Bool?
+    let emailVisible: Bool?
+    let renewal: Renewal?
+
+    var modeTitle: String { mode == "demo" ? "服务端演示 · 只读" : "CLIProxyAPI v8" }
+    var usageTitle: String {
+        switch usage {
+        case "queue": return "独占队列 · 最长 90 天"
+        case "demo": return "示例数据"
+        default: return "未开启采集"
+        }
+    }
 }
 
 struct PoolSummary: Codable {
@@ -119,6 +150,8 @@ struct SubAccount: Codable, Identifiable {
     let priority: Int?
     let prefix: String?
     let proxyUrl: String?
+    var canRefresh: Bool? = nil
+    var canAuthorize: Bool? = nil
 }
 
 struct AccountWindow: Codable {
@@ -145,7 +178,7 @@ struct TokenStats: Codable {
     let timeline: [TimelineBucket]?
     let recentRequests: [RequestRecord]?
 
-    // Only numeric totals are intended for the system share sheet.
+    // Default export. Sharing request-level records requires a separate confirmation.
     var shareableTotals: [String: TokenPeriod] {
         ["today": today, "week": week, "month": month, "allTime": allTime]
     }
@@ -452,7 +485,8 @@ enum PoolFormat {
     }
 
     static func usd(_ value: Double?) -> String {
-        let v = max(0, value ?? 0)
+        guard let value else { return "未计价" }
+        let v = max(0, value)
         if v >= 100 { return String(format: "$%.1f", v) }
         if v >= 1 { return String(format: "$%.2f", v) }
         if v >= 0.01 { return String(format: "$%.3f", v) }
@@ -991,8 +1025,10 @@ final class PoolAPI {
         return res
     }
 
-    func startOAuth(provider: String) async throws -> OAuthStartResponse {
-        let req = try makeRequest(path: "/app/oauth/start", method: "POST", body: ["provider": provider])
+    func startOAuth(provider: String, target: String? = nil) async throws -> OAuthStartResponse {
+        var fields = ["provider": provider]
+        if let target { fields["id"] = target }
+        let req = try makeRequest(path: "/app/oauth/start", method: "POST", body: fields)
         return try await send(req, as: OAuthStartResponse.self)
     }
 

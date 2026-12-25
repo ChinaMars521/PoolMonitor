@@ -28,12 +28,37 @@ struct ProxyWorkbenchView: View {
     var body: some View {
         NavigationStack {
             PoolPage { pane in
-                PoolModulePicker(title: "工作台模块", selection: $vm.selectedProxySubTab,
-                                 titles: ["上游渠道", "路由与密钥", "模型测速", "插件"],
-                                 icons: ["arrow.triangle.branch", "key", "gauge.with.dots.needle.67percent", "puzzlepiece.extension"],
-                                 pane: pane)
+                if vm.permissions != nil {
+                    let groups = Dictionary(grouping: vm.summary?.accounts ?? [], by: \.provider)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("平台健康", systemImage: "chart.bar").font(.headline)
+                        if groups.isEmpty { Text("暂无账号").foregroundStyle(.secondary) }
+                        ForEach(groups.keys.sorted(), id: \.self) { provider in
+                            let accounts = groups[provider] ?? []
+                            let healthy = accounts.filter { $0.healthy && !$0.disabled }.count
+                            LabeledContent(provider, value: "\(healthy) / \(accounts.count) 健康")
+                            CompactGreenBar(percent: 100 * healthy / max(1, accounts.count), height: 5)
+                        }
+                        Button("查看账号与模型") { vm.selectedTab = .accounts }.buttonStyle(.bordered)
+                    }
+                    .cpaCard()
+                } else {
+                    PoolModulePicker(title: "工作台模块", selection: $vm.selectedProxySubTab,
+                                     titles: ["上游渠道", "路由与密钥", "模型测速", "插件"],
+                                     icons: ["arrow.triangle.branch", "key", "gauge.with.dots.needle.67percent", "puzzlepiece.extension"],
+                                     pane: pane)
+                }
             } detail: { pane in
-                if let srv = vm.summary?.server {
+                if let status = vm.permissions {
+                    ServiceStatusCard(status: status)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("当前服务仅提供监控接口", systemImage: "lock.shield").font(.headline)
+                        Text("路由配置、上游密钥、实际测速和插件需要支持相应接口的完整管理代理。查看单个账号支持的模型，请打开账号详情。")
+                            .foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline)
+                    .cpaCard()
+                } else if let srv = vm.summary?.server {
                     switch vm.selectedProxySubTab {
                     case 0: upstreamProvidersView(srv)
                     case 1: routingAndKeysView(srv, pane: pane)
@@ -49,7 +74,7 @@ struct ProxyWorkbenchView: View {
                 }
             }
             .background(PoolPalette.canvasBackground(scheme))
-            .navigationTitle("API 与路由")
+            .navigationTitle(vm.permissions == nil ? "API 与路由" : "平台与服务")
             .toolbar {
                 PoolMenuToolbar()
                 ToolbarItem(placement: .primaryAction) {

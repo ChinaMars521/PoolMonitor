@@ -1,0 +1,22 @@
+name: poolmonitor
+services:
+  monitor:
+    build:
+      context: ../..
+      dockerfile: Server/deploy/Dockerfile
+    image: poolmonitor-local:4.6.0
+    # On Linux, share the host loopback with CLIProxyAPI and the HTTPS proxy.
+    network_mode: host
+    user: "${PM_UID:-10001}:${PM_GID:-10001}"
+    env_file:
+      - ${PM_CONFIG_DIR:-/etc/poolmonitor}/server.env
+    volumes:
+      - ${PM_CONFIG_DIR:-/etc/poolmonitor}:/etc/poolmonitor:ro
+      - ${PM_DATA_DIR:-/var/lib/poolmonitor}:/var/lib/poolmonitor
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    pids_limit: 96

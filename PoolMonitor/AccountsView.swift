@@ -83,12 +83,27 @@ struct AccountsView: View {
                     titles: ["凭证池 (\(allAccounts.count))", "OAuth 与绑定"],
                     pane: pane
                 )
-                if subTab == 0 { accountFilters }
+                if subTab == 0 {
+                    if let m = vm.permissions {
+                        HStack {
+                            Label(m.accountActions ? "可启停与续期" : "只读", systemImage: m.accountActions ? "checkmark.shield" : "lock.shield")
+                            Spacer()
+                            Text(m.recovery ? "服务端续期已开启" : "服务端续期未开启")
+                        }
+                        .font(.caption).foregroundStyle(.secondary)
+                    }
+                    accountFilters
+                }
             } detail: { pane in
                 if subTab == 0 {
                     accountResults(pane)
                 } else {
-                    oauthProvidersView(pane)
+                    if vm.canAuthorize {
+                        oauthProvidersView(pane)
+                    } else {
+                        ContentUnavailableView("当前连接未开放授权", systemImage: "lock.shield",
+                            description: Text("离线示例只供查看。配套服务器需由管理员启用官方 OAuth 授权。"))
+                    }
                 }
             }
             .background(PoolPalette.canvasBackground(scheme))
@@ -203,7 +218,9 @@ struct AccountsView: View {
             ContentUnavailableView(
                 allAccounts.isEmpty ? "暂无账号" : "没有匹配的凭证",
                 systemImage: "person.badge.plus",
-                description: Text(allAccounts.isEmpty ? "请在「OAuth 与绑定」中选择服务商进行授权" : "试试调整搜索词或筛选条件")
+                description: Text(allAccounts.isEmpty
+                    ? (vm.canAuthorize ? "请在「OAuth 与绑定」中选择服务商进行授权" : "请检查上游账号和服务端权限")
+                    : "试试调整搜索词或筛选条件")
             )
             .padding(.top, 28)
         } else if filterIndex == 0 && searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -310,6 +327,7 @@ struct AccountsView: View {
                 LazyVGrid(columns: cols, spacing: 8) {
                     ForEach(accounts) { acct in
                         CompactAccountRow(
+                            canChange: vm.canChangeAccount, fullProxy: vm.permissions == nil && !vm.isDemo,
                             account: acct,
                             standaloneCard: true,
                             compactWidth: rowWidth < 330 || pane.largeText,
@@ -326,6 +344,7 @@ struct AccountsView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(accounts.enumerated()), id: \.element.id) { idx, acct in
                         CompactAccountRow(
+                            canChange: vm.canChangeAccount, fullProxy: vm.permissions == nil && !vm.isDemo,
                             account: acct,
                             standaloneCard: false,
                             compactWidth: rowWidth < 330 || pane.largeText,
@@ -350,6 +369,7 @@ struct AccountsView: View {
             LazyVGrid(columns: cols, spacing: 10) {
                 ForEach(accounts) { acct in
                     CredentialCard(
+                        canChange: vm.canChangeAccount, fullProxy: vm.permissions == nil && !vm.isDemo,
                         account: acct,
                         stackMetadata: rowWidth < 435 || pane.largeText,
                         onInspect: { vm.inspectedAccount = acct },
@@ -403,8 +423,8 @@ struct AccountsView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle.fill").foregroundStyle(PoolPalette.blue).font(.subheadline)
             VStack(alignment: .leading, spacing: 2) {
-                Text("每个平台支持多账号自动池化").font(.caption.weight(.semibold))
-                Text("支持 Codex、Claude、Antigravity、Kimi、xAI、Devin、Copilot、Meta；凭据保存在服务器 OAuth 目录，热加载无需重启。")
+                Text("通过服务商的官方页面授权").font(.caption.weight(.semibold))
+                Text("只为本人或获授权的账号操作。可用平台与回调流程取决于管理服务的版本。")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -435,6 +455,8 @@ struct AccountsView: View {
 // MARK: - Sleek High-Density Account Row (Designed for 10~100+ Accounts)
 
 private struct CompactAccountRow: View {
+    let canChange: Bool
+    let fullProxy: Bool
     @Environment(\.colorScheme) private var scheme
     let account: SubAccount
     let standaloneCard: Bool
@@ -558,6 +580,7 @@ private struct CompactAccountRow: View {
 
             controls {
                 Toggle("启用账号", isOn: Binding(get: { !account.disabled }, set: { onToggle($0) }))
+                    .disabled(!canChange)
                     .labelsHidden()
                     .tint(PoolPalette.greenStart)
                     .scaleEffect(0.76)
@@ -574,13 +597,16 @@ private struct CompactAccountRow: View {
             Button(action: onRefresh) {
                 Label("刷新令牌", systemImage: "arrow.triangle.2.circlepath")
             }
+            .disabled(!canChange || account.canRefresh == false)
             Button(action: onResetCooldown) {
                 Label("清除冷却", systemImage: "snowflake")
             }
+            .disabled(!fullProxy)
             Divider()
             Button(role: .destructive, action: onDelete) {
                 Label("删除凭证", systemImage: "trash")
             }
+            .disabled(!fullProxy)
         }
     }
 
@@ -598,6 +624,8 @@ private struct CompactAccountRow: View {
 // MARK: - Rich Credential Bento Card (Multi-Group Quota + Traffic Sparkline + Tap to Inspect)
 
 private struct CredentialCard: View {
+    let canChange: Bool
+    let fullProxy: Bool
     @Environment(\.colorScheme) private var scheme
     let account: SubAccount
     let stackMetadata: Bool
@@ -692,6 +720,7 @@ private struct CredentialCard: View {
                         .background(statusColor.opacity(0.14), in: Capsule())
 
                     Toggle("启用账号", isOn: Binding(get: { !account.disabled }, set: { onToggle($0) }))
+                        .disabled(!canChange)
                         .labelsHidden()
                         .tint(PoolPalette.greenStart)
                 }
@@ -770,6 +799,7 @@ private struct CredentialCard: View {
                         .padding(.vertical, 5)
                         .background(PoolPalette.subtleSurface(scheme), in: Capsule())
                 }
+                .disabled(!canChange || account.canRefresh == false)
                 .buttonStyle(.plain)
 
                 Button(action: onResetCooldown) {
@@ -780,6 +810,7 @@ private struct CredentialCard: View {
                         .padding(.vertical, 5)
                         .background(PoolPalette.subtleSurface(scheme), in: Capsule())
                 }
+                .disabled(!fullProxy)
                 .buttonStyle(.plain)
 
                 Spacer()
@@ -791,6 +822,7 @@ private struct CredentialCard: View {
                         .padding(6)
                         .background(PoolPalette.rose.opacity(0.10), in: Circle())
                 }
+                .disabled(!fullProxy)
                 .buttonStyle(.plain)
             }
         }
@@ -806,6 +838,7 @@ struct CredentialDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
 
+    @State private var reauthorize: OAuthProviderSpec?
     @State private var detail: AccountDetailPayload?
     @State private var loadingDetail = true
     @State private var editPriority: Int = 0
@@ -990,65 +1023,67 @@ struct CredentialDetailSheet: View {
                     }
                     .cpaCard()
 
-                    // Editable Attributes (Priority / Prefix / Proxy)
-                    VStack(alignment: .leading, spacing: 12) {
-                        Label("调度参数设置", systemImage: "slider.horizontal.3")
-                            .font(.subheadline.weight(.semibold))
+                    if vm.permissions == nil && !vm.isDemo {
+                        // Editable Attributes (Priority / Prefix / Proxy)
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label("调度参数设置", systemImage: "slider.horizontal.3")
+                                .font(.subheadline.weight(.semibold))
 
-                        Stepper("路由优先级：\(editPriority)", value: $editPriority, in: -100...100)
-                            .font(.subheadline)
+                            Stepper("路由优先级：\(editPriority)", value: $editPriority, in: -100...100)
+                                .font(.subheadline)
 
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("模型前缀 (Prefix)").font(.caption2).foregroundStyle(.secondary)
-                            TextField("可选，如 team-a/", text: $editPrefix)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .font(.system(.footnote, design: .monospaced))
-                                .padding(9)
-                                .background(PoolPalette.subtleSurface(scheme), in: RoundedRectangle(cornerRadius: 9))
-                        }
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("专属出站代理 (Proxy URL)").font(.caption2).foregroundStyle(.secondary)
-                            TextField("可选，如 socks5://127.0.0.1:7890", text: $editProxy)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .font(.system(.footnote, design: .monospaced))
-                                .padding(9)
-                                .background(PoolPalette.subtleSurface(scheme), in: RoundedRectangle(cornerRadius: 9))
-                        }
-
-                        Button {
-                            Task {
-                                savingFields = true
-                                _ = await vm.updateAccountFields(
-                                    id: liveAccount.id,
-                                    priority: editPriority,
-                                    prefix: editPrefix.trimmingCharacters(in: .whitespacesAndNewlines),
-                                    proxyUrl: editProxy.trimmingCharacters(in: .whitespacesAndNewlines)
-                                )
-                                savingFields = false
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("模型前缀 (Prefix)").font(.caption2).foregroundStyle(.secondary)
+                                TextField("可选，如 team-a/", text: $editPrefix)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .font(.system(.footnote, design: .monospaced))
+                                    .padding(9)
+                                    .background(PoolPalette.subtleSurface(scheme), in: RoundedRectangle(cornerRadius: 9))
                             }
-                        } label: {
-                            HStack {
-                                if savingFields { ProgressView().tint(.white) }
-                                Text("保存调度参数").font(.subheadline.weight(.semibold))
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("专属出站代理 (Proxy URL)").font(.caption2).foregroundStyle(.secondary)
+                                TextField("可选，如 socks5://127.0.0.1:7890", text: $editProxy)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .font(.system(.footnote, design: .monospaced))
+                                    .padding(9)
+                                    .background(PoolPalette.subtleSurface(scheme), in: RoundedRectangle(cornerRadius: 9))
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(PoolPalette.greenSolidGradient, in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.white)
+
+                            Button {
+                                Task {
+                                    savingFields = true
+                                    _ = await vm.updateAccountFields(
+                                        id: liveAccount.id,
+                                        priority: editPriority,
+                                        prefix: editPrefix.trimmingCharacters(in: .whitespacesAndNewlines),
+                                        proxyUrl: editProxy.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    )
+                                    savingFields = false
+                                }
+                            } label: {
+                                HStack {
+                                    if savingFields { ProgressView().tint(.white) }
+                                    Text("保存调度参数").font(.subheadline.weight(.semibold))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(PoolPalette.greenSolidGradient, in: RoundedRectangle(cornerRadius: 10))
+                                .foregroundStyle(.white)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(savingFields)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(savingFields)
+                        .cpaCard()
                     }
-                    .cpaCard()
 
                     // Full Technical Metadata
                     VStack(alignment: .leading, spacing: 8) {
                         Label("凭证元数据", systemImage: "doc.text.magnifyingglass")
                             .font(.subheadline.weight(.semibold))
-                        metaRow("文件名", liveAccount.id)
+                        metaRow(vm.permissions == nil ? "文件名" : "账号标识", liveAccount.id)
                         if let idx = liveAccount.authIndex, !idx.isEmpty { metaRow("Auth Index", idx) }
                         if let pid = liveAccount.projectId, !pid.isEmpty { metaRow("Project ID", pid) }
                         metaRow("令牌到期", PoolFormat.isoShort(liveAccount.accessTokenExpiresAt))
@@ -1064,6 +1099,21 @@ struct CredentialDetailSheet: View {
                     }
                     .cpaCard()
 
+                    if vm.canAuthorize, liveAccount.canAuthorize != false,
+                       let provider = OAuthProviderSpec.all.first(where: { $0.id == liveAccount.provider.lowercased() }) {
+                        Button {
+                            reauthorize = provider
+                        } label: {
+                            Label("通过官网重新授权", systemImage: "safari")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        Text(vm.permissions == nil
+                            ? "请在官方页面选择同一账号。是否覆盖已有记录由当前代理决定。"
+                            : "请登录同一账号。服务端将校验所选授权目标。")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+
                     // Action Buttons Row
                     HStack(spacing: 10) {
                         Button {
@@ -1076,6 +1126,7 @@ struct CredentialDetailSheet: View {
                                 .background(PoolPalette.subtleSurface(scheme), in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
+                        .disabled(!vm.canChangeAccount)
 
                         Button {
                             Task { await vm.refreshAccount(liveAccount) }
@@ -1087,6 +1138,7 @@ struct CredentialDetailSheet: View {
                                 .background(PoolPalette.subtleSurface(scheme), in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
+                        .disabled(!vm.canChangeAccount || liveAccount.canRefresh == false)
 
                         Button {
                             Task { await vm.resetCooldown(liveAccount) }
@@ -1098,11 +1150,15 @@ struct CredentialDetailSheet: View {
                                 .background(PoolPalette.subtleSurface(scheme), in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
+                        .disabled(vm.permissions != nil || vm.isDemo)
                     }
                 }
                 .padding(16)
             }
             .background(PoolPalette.canvasBackground(scheme))
+            .sheet(item: $reauthorize) { provider in
+                OAuthFlowSheet(vm: vm, spec: provider, targetID: vm.permissions == nil ? nil : liveAccount.id)
+            }
             .navigationTitle("账号详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1212,6 +1268,7 @@ private struct OAuthProviderCard: View {
 struct OAuthFlowSheet: View {
     @ObservedObject var vm: PoolViewModel
     let spec: OAuthProviderSpec
+    var targetID: String? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -1295,7 +1352,7 @@ struct OAuthFlowSheet: View {
     private func requestURL() async {
         localError = nil; busy = true; defer { busy = false }
         do {
-            let res = try await PoolAPI.shared.startOAuth(provider: spec.id)
+            let res = try await PoolAPI.shared.startOAuth(provider: spec.id, target: targetID)
             userCode = res.user_code
             if let urlStr = res.url, let u = URL(string: urlStr), u.scheme?.lowercased() == "https", u.host != nil, u.user == nil, u.password == nil {
                 authURL = urlStr
@@ -1315,7 +1372,7 @@ struct OAuthFlowSheet: View {
             )
             if let s = res.summary { vm.summary = s }
             vm.draftOAuthCallbackURL = ""
-            vm.showToast("\(spec.name) 账号已添加")
+            vm.showToast(targetID == nil ? "\(spec.name) 账号已添加" : "已完成重新授权")
             dismiss()
         } catch { localError = error.localizedDescription }
     }

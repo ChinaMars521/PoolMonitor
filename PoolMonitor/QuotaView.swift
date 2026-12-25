@@ -24,7 +24,7 @@ struct QuotaView: View {
                         } label: {
                             Label(vm.isHealthChecking ? "检测中" : "健康检测", systemImage: "waveform.path.ecg")
                         }
-                        .disabled(vm.isHealthChecking)
+                        .disabled(vm.isHealthChecking || vm.summary?.monitor != nil)
 
                         Button {
                             Task { await vm.refresh(fresh: true) }
@@ -58,14 +58,30 @@ struct QuotaView: View {
                 headerStatusBar(summary: summary, pane: pane)
                 if !vm.modelTests.isEmpty { healthCheckBanner }
                 kpiOverviewStrip(summary: summary, pane: pane)
-                if pane.mode == .columns { runtimeStatusCard(summary: summary) }
+                if pane.mode == .columns && summary.monitor == nil { runtimeStatusCard(summary: summary) }
             }
         } detail: { pane in
             if let summary = vm.summary {
                 multiProviderPoolsSection(summary: summary, pane: pane)
                 LazyVGrid(columns: pane.cardColumns(allowPair: pane.mode != .columns), spacing: 14) {
-                    connectToCPACard(server: summary.server)
-                    if pane.mode != .columns { runtimeStatusCard(summary: summary) }
+                    if let monitor = summary.monitor {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(monitor.modeTitle, systemImage: "server.rack").font(.headline)
+                            LabeledContent("账号管理", value: monitor.accountActions ? "启停与续期" : "只读")
+                            LabeledContent("用量统计", value: monitor.usageTitle)
+                            LabeledContent("服务端续期", value: monitor.recovery ? "已开启" : "未开启")
+                            Button("查看服务状态") {
+                                vm.consoleTab = 3
+                                vm.selectedTab = .console
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        .font(.subheadline)
+                        .cpaCard()
+                    } else {
+                        connectToCPACard(server: summary.server)
+                        if pane.mode != .columns { runtimeStatusCard(summary: summary) }
+                    }
                 }
             } else if vm.isLoading {
                 VStack(spacing: 12) {
@@ -109,7 +125,10 @@ struct QuotaView: View {
 
                 if let srv = summary.server {
                     Button {
-                        vm.showUpdateSheet = true
+                        if summary.monitor != nil {
+                            vm.consoleTab = 3
+                            vm.selectedTab = .console
+                        } else { vm.showUpdateSheet = true }
                     } label: {
                         HStack(spacing: 5) {
                             Text("v\(srv.version)")
@@ -186,6 +205,8 @@ struct QuotaView: View {
         let brokenAccts = max(0, summary.accounts.count - healthyAccts - disabledAccts)
         let modelCount = summary.server?.models.count ?? 0
         let upstreamCount = summary.server?.totalUpstreamGroups ?? 0
+        let platforms = Set(summary.accounts.map(\.provider)).count
+        let savings = summary.tokens.allTime.savedCostUsd.map { " · 省 \(PoolFormat.usd($0))" } ?? ""
 
         let cols = Array(repeating: GridItem(.flexible(), spacing: 11), count: pane.isWide ? 4 : (pane.largeText && pane.contentWidth < 380 ? 1 : 2))
         LazyVGrid(columns: cols, spacing: 11) {
@@ -194,11 +215,11 @@ struct QuotaView: View {
                     Text("成功率")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
-                    Text(PoolFormat.percent1(period.successRate))
+                    Text(period.requests > 0 ? PoolFormat.percent1(period.successRate) : "—")
                         .font(.system(size: 25, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                    CompactGreenBar(percent: Int(period.successRate.rounded()), height: 4)
-                    Text("\(prefix) \(period.requests) 次 · 省 \(PoolFormat.usd(summary.tokens.allTime.savedCostUsd))")
+                    CompactGreenBar(percent: period.requests > 0 ? Int(period.successRate.rounded()) : 0, height: 4)
+                    Text(summary.monitor?.usage == "off" ? "未开启用量采集" : "\(prefix) \(period.requests) 次\(savings)")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .lineLimit(pane.isNarrow ? 2 : 1)
@@ -245,15 +266,15 @@ struct QuotaView: View {
 
             Button { vm.selectedTab = .proxy } label: {
                 VStack(alignment: .leading, spacing: 7) {
-                    Text("模型与测速")
+                    Text(summary.monitor == nil ? "模型与测速" : "已接入平台")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
-                    Text("\(modelCount)")
+                    Text(summary.monitor == nil ? "\(modelCount)" : "\(platforms)")
                         .font(.system(size: 25, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(PoolPalette.blue)
                     Spacer(minLength: 4)
-                    Text("暴露模型 · 上游 \(upstreamCount) 渠道")
+                    Text(summary.monitor == nil ? "暴露模型 · 上游 \(upstreamCount) 渠道" : "查看平台健康与服务状态")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(pane.isNarrow ? 2 : 1)
@@ -275,7 +296,7 @@ struct QuotaView: View {
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(PoolPalette.greenStart)
                     }
-                    Text(PoolFormat.tokens(summary.tokens.today.total))
+                    Text(summary.monitor?.usage == "off" ? "未采集" : PoolFormat.tokens(summary.tokens.today.total))
                         .font(.system(size: 20, weight: .bold, design: .rounded))
                         .foregroundStyle(PoolPalette.greenText)
                     Spacer(minLength: 4)
@@ -395,9 +416,9 @@ struct QuotaView: View {
                         .font(.title3)
                         .foregroundStyle(PoolPalette.amber)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("暂无已启用的健康账号池")
+                        Text(summary.monitor == nil ? "暂无已启用的健康账号池" : "暂无有效额度观测")
                             .font(.subheadline.weight(.semibold))
-                        Text("前往「账号」启用凭证或进行 OAuth 登录")
+                        Text(summary.monitor == nil ? "前往「账号」启用凭证或进行 OAuth 登录" : "可在「账号」核对状态。上游返回有效额度后，这里才会显示余量。")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -709,7 +730,7 @@ private struct DetailedPoolWindowCard: View {
                         remainingPercent: window.remainingPercent,
                         paceRemainingPercent: window.paceRemainingPercent,
                         leftText: "\(window.available)/\(window.total) 账号可用",
-                        rightPill: window.nextResetAt != nil ? PoolFormat.resetCountdown(resetAt: window.nextResetAt) : "全部满额",
+                        rightPill: window.nextResetAt != nil ? PoolFormat.resetCountdown(resetAt: window.nextResetAt) : (window.remainingPercent == 100 ? "全部满额" : "回补时间未知"),
                         height: 38,
                         showChevron: true,
                         isExpanded: isExpanded
@@ -788,7 +809,7 @@ private struct DetailedPoolWindowCard: View {
                 if let w = g.windows.first(where: { $0.id == window.id }) { return w }
             }
         }
-        if provider == "codex" {
+        if provider == "codex" || provider == "claude" {
             if window.stableId.contains("5h") || title.contains("5") {
                 return acct.session.map { AccountQuotaWindow(id: "codex-5h", label: "5 小时", remainingPercent: $0.remainingPercent, usedPercent: $0.usedPercent, resetAt: $0.resetAt, paceRemainingPercent: $0.paceRemainingPercent) }
             } else {

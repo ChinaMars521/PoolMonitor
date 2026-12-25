@@ -12,6 +12,7 @@ struct UsageView: View {
     @State private var requestSearch = ""
     @State private var onlyFailed = false
     @State private var inspectedRequest: RequestRecord?
+    @State private var exportDetails = false
 
     private var period: TokenPeriod? {
         guard let t = vm.summary?.tokens else { return nil }
@@ -27,18 +28,41 @@ struct UsageView: View {
         NavigationStack {
             let records = subTab == 2 ? filteredRecords : []
             PoolPage { pane in
-                PoolSectionPicker(title: "视图", selection: $subTab,
-                                  titles: ["统计总览", "费用与模型", "请求明细"], pane: pane)
-                switch subTab {
-                case 0: overviewSummary(pane)
-                case 1: costSummary(pane)
-                default: requestFilters(pane, records: records)
+                if let monitor = vm.summary?.monitor, monitor.usage == "queue" {
+                    Text("累计仅含本服务已采集且保留的记录，最长 90 天。未配置单价的模型不计入估算费用。")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                if vm.summary?.monitor?.usage == "off" {
+                    ContentUnavailableView("用量采集已关闭", systemImage: "chart.bar",
+                        description: Text("如已有其他统计服务，请保留当前设置。队列中的请求只能由一个服务读取。"))
+                    Button("查看服务状态") {
+                        vm.consoleTab = 3
+                        vm.selectedTab = .console
+                    }
+                    .buttonStyle(.bordered)
+                } else {
+                    PoolSectionPicker(title: "视图", selection: $subTab,
+                                      titles: ["统计总览", "费用与模型", "请求明细"], pane: pane)
+                    switch subTab {
+                    case 0: overviewSummary(pane)
+                    case 1: costSummary(pane)
+                    default: requestFilters(pane, records: records)
+                    }
                 }
             } detail: { pane in
-                switch subTab {
-                case 0: overviewCharts(pane)
-                case 1: modelBreakdown(pane)
-                default: requestRecordsContent(pane, records: records)
+                if vm.summary?.monitor?.usage != "off" {
+                    switch subTab {
+                    case 0: overviewCharts(pane)
+                    case 1: modelBreakdown(pane)
+                    default: requestRecordsContent(pane, records: records)
+                    }
+                } else if pane.mode == .columns {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("现在可以查看", systemImage: "rectangle.grid.2x2").font(.headline)
+                        Text("查看账号状态和上游已返回的额度，无需开启用量采集。").foregroundStyle(.secondary)
+                        Button("查看额度") { vm.selectedTab = .dashboard }.buttonStyle(.bordered)
+                    }
+                    .cpaCard()
                 }
             }
             .background(PoolPalette.canvasBackground(scheme))
@@ -46,9 +70,14 @@ struct UsageView: View {
             .toolbar {
                 PoolMenuToolbar()
                 ToolbarItemGroup(placement: .primaryAction) {
-                    if let summary = vm.summary, let jsonText = exportUsageJSON(summary.tokens) {
-                        ShareLink(item: jsonText, preview: SharePreview("PoolMonitor 用量汇总.json")) {
-                            Label("仅分享用量汇总", systemImage: "square.and.arrow.up")
+                    if let summary = vm.summary, summary.monitor?.usage != "off", let jsonText = exportUsageJSON(summary.tokens) {
+                        Menu {
+                            ShareLink(item: jsonText, preview: SharePreview("PoolMonitor 用量汇总.json")) {
+                                Label("仅分享用量汇总", systemImage: "chart.bar")
+                            }
+                            Button("导出详细用量…", systemImage: "doc.text.magnifyingglass") { exportDetails = true }
+                        } label: {
+                            Label("分享用量", systemImage: "square.and.arrow.up")
                         }
                     }
                     Button {
@@ -63,6 +92,22 @@ struct UsageView: View {
             }
             .sheet(item: $inspectedRequest) { rec in
                 RequestDetailSheet(record: rec)
+            }
+            .sheet(isPresented: $exportDetails) {
+                VStack(alignment: .leading, spacing: 18) {
+                    Label("导出详细用量", systemImage: "exclamationmark.shield").font(.headline)
+                    Text("详细 JSON 可能包含账号标识、邮箱、模型名、请求 ID、时间和费用。只发送给可信接收方。公开反馈请改用示例数据。")
+                    if let stats = vm.summary?.tokens, let data = try? JSONEncoder().encode(stats) {
+                        ShareLink(item: String(decoding: data, as: UTF8.self),
+                                  preview: SharePreview("PoolMonitor 详细用量.json")) {
+                            Label("确认并选择分享对象", systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    Button("取消", role: .cancel) { exportDetails = false }
+                }
+                .padding(24)
+                .presentationDetents([.medium, .large])
             }
         }
     }
@@ -118,8 +163,8 @@ struct UsageView: View {
             LazyVGrid(columns: kpiCols, spacing: 10) {
                 MetricCell(label: "请求总数", value: "\(p.requests)", tint: .primary)
                 MetricCell(label: "Token 总量", value: PoolFormat.tokens(p.total), tint: PoolPalette.blue)
-                MetricCell(label: "成功率", value: PoolFormat.percent1(p.successRate), tint: PoolPalette.greenStart)
-                MetricCell(label: "缓存命中率", value: PoolFormat.percent1(p.cacheHitRate), tint: PoolPalette.amber)
+                MetricCell(label: "成功率", value: p.requests > 0 ? PoolFormat.percent1(p.successRate) : "—", tint: PoolPalette.greenStart)
+                MetricCell(label: "缓存命中率", value: p.input > 0 ? PoolFormat.percent1(p.cacheHitRate) : "—", tint: PoolPalette.amber)
                 MetricCell(label: "预估成本", value: PoolFormat.usd(p.estimatedCostUsd), tint: PoolPalette.indigo)
                 MetricCell(label: "缓存省下", value: PoolFormat.usd(p.savedCostUsd), tint: PoolPalette.greenText)
             }
@@ -230,7 +275,7 @@ struct UsageView: View {
                     Text("累计等效 API 价值")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text(PoolFormat.usd((stats.allTime.estimatedCostUsd ?? 0) + (stats.allTime.savedCostUsd ?? 0)))
+                    Text(PoolFormat.usd(stats.allTime.estimatedCostUsd.map { $0 + (stats.allTime.savedCostUsd ?? 0) }))
                         .font(.title2.weight(.bold).monospacedDigit())
                     Text("按官方标准单价估算（实际走订阅零额外费用）")
                         .font(.caption2)

@@ -14,6 +14,9 @@
 *.xcconfig
 .env
 .env.*
+server.env
+*.env.local
+poolmonitor-state/
 !.env.example
 *.p12
 *.p8

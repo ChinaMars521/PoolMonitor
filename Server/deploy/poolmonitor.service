@@ -1,0 +1,30 @@
+[Unit]
+Description=PoolMonitor monitoring API and dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=poolmonitor
+Group=poolmonitor
+WorkingDirectory=/opt/poolmonitor
+EnvironmentFile=/etc/poolmonitor/server.env
+ExecStart=/usr/bin/python3 -B -u /opt/poolmonitor/Server/poolmonitor.py
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+StateDirectory=poolmonitor
+StateDirectoryMode=0700
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

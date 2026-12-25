@@ -79,6 +79,7 @@ struct CheckSummary {
                 preconditionFailure("Offline examples must never build a network request")
             } catch PoolAPIError.sampleMode { }
         }
-        print("PASS · offline mode · HTTPS validation · aggregate-only cache and sharing")
+        precondition(PoolFormat.usd(nil) == "未计价" && PoolFormat.usd(0) == "$0.00")
+        print("PASS · offline mode · HTTPS validation · aggregate-only cache and default export")
     }
 }

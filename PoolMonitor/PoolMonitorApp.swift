@@ -26,6 +26,9 @@ final class PoolViewModel: ObservableObject {
     @Published private(set) var isDemo = SharedStore.shared.isDemo
     @Published private(set) var connectionRevision = 0
     @Published var consoleTab = SharedStore.shared.serverURL.isEmpty ? 3 : 0
+    var permissions: MonitorCapabilities? { summary?.monitor }
+    var canChangeAccount: Bool { !isDemo && (permissions?.accountActions ?? true) }
+    var canAuthorize: Bool { !isDemo && (permissions?.oauth ?? true) }
     @Published var appearance: AppAppearance = SharedStore.shared.appearance
 
     @Published var showUpdateSheet = false
@@ -302,7 +305,7 @@ final class PoolViewModel: ObservableObject {
                     if self.inspectedAccount?.id == updated.id { self.inspectedAccount = updated }
                 }
             }
-            showToast("已刷新 \(account.name) 凭证")
+            showToast("已提交 \(account.name) 续期，请核对授权状态")
             WidgetCenter.shared.reloadAllTimelines()
         } catch {
             showToast("刷新失败：\(error.localizedDescription)")
@@ -484,8 +487,8 @@ struct PoolMonitorApp: App {
             ZStack(alignment: .top) {
                 AdaptiveRootView(vm: vm)
                     .safeAreaInset(edge: .top, spacing: 0) {
-                        if vm.isDemo {
-                            Button("离线示例 · 只读   查看连接设置") {
+                        if vm.isDemo || vm.permissions?.mode == "demo" {
+                            Button(vm.isDemo ? "离线示例 · 只读   查看连接设置" : "服务器演示 · 只读   查看连接设置") {
                                 vm.consoleTab = 3
                                 vm.selectedTab = .console
                             }

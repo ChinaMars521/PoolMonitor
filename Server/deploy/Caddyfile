@@ -1,0 +1,13 @@
+# Replace this reserved example domain with a DNS name you control.
+pool.example.com {
+	@allowed path / /dashboard.css /dashboard.js /health /app/*
+	handle @allowed {
+		request_body {
+			max_size 32KB
+		}
+		reverse_proxy 127.0.0.1:8318
+	}
+	handle {
+		respond 404
+	}
+}
