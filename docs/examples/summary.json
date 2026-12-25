@@ -1,0 +1,330 @@
+{
+  "accounts": [
+    {
+      "disabled": false,
+      "email": "atlas@example.com",
+      "healthy": true,
+      "id": "atlas",
+      "name": "atlas",
+      "plan": "plus",
+      "provider": "codex",
+      "session": {
+        "remainingPercent": 100,
+        "usedPercent": 0
+      },
+      "weekly": {
+        "remainingPercent": 100,
+        "usedPercent": 0
+      }
+    },
+    {
+      "disabled": false,
+      "email": "harbor@example.com",
+      "healthy": true,
+      "id": "harbor",
+      "name": "harbor",
+      "plan": "team",
+      "provider": "codex",
+      "session": {
+        "remainingPercent": 48,
+        "usedPercent": 52
+      },
+      "weekly": {
+        "remainingPercent": 72,
+        "usedPercent": 28
+      }
+    },
+    {
+      "disabled": false,
+      "email": "luna@example.com",
+      "healthy": true,
+      "id": "luna",
+      "name": "luna",
+      "plan": "plus",
+      "provider": "codex",
+      "session": {
+        "remainingPercent": 91,
+        "usedPercent": 9
+      },
+      "weekly": {
+        "remainingPercent": 96,
+        "usedPercent": 4
+      }
+    },
+    {
+      "disabled": false,
+      "email": "cedar@example.com",
+      "healthy": true,
+      "id": "cedar",
+      "name": "cedar",
+      "plan": "plus",
+      "provider": "codex",
+      "session": {
+        "remainingPercent": 65,
+        "usedPercent": 35
+      },
+      "weekly": {
+        "remainingPercent": 84,
+        "usedPercent": 16
+      }
+    }
+  ],
+  "pool": {
+    "capacityWeight": 4,
+    "healthyCount": 4,
+    "session": {
+      "available": 4,
+      "id": "codex-5h",
+      "label": "5 小时总池",
+      "nextRefillPercent": 25,
+      "nextResetAt": 1798202315.792714,
+      "paceRemainingPercent": 64,
+      "remainingPercent": 76,
+      "total": 4,
+      "usedPercent": 24
+    },
+    "totalCount": 4,
+    "weekly": {
+      "available": 4,
+      "id": "codex-weekly",
+      "label": "每周总池",
+      "nextRefillPercent": 15,
+      "nextResetAt": 1798555115.792714,
+      "paceRemainingPercent": 80,
+      "remainingPercent": 88,
+      "total": 4,
+      "usedPercent": 12
+    }
+  },
+  "server": {
+    "apiKeys": [],
+    "buildDate": "",
+    "commit": "",
+    "debug": false,
+    "disableCooling": false,
+    "latestVersion": "",
+    "loggingToFile": false,
+    "models": [
+      "sample-pro",
+      "sample-mini",
+      "sample-vision",
+      "sample-code"
+    ],
+    "plugins": [],
+    "port": 8317,
+    "requestLog": false,
+    "requestRetry": 1,
+    "routingStrategy": "fill-first",
+    "sessionAffinity": true,
+    "totalCredentials": 4,
+    "usageStatsEnabled": true,
+    "version": "8.1.37"
+  },
+  "tokens": {
+    "allTime": {
+      "cached": 121216000,
+      "estimatedCostUsd": 48.19,
+      "input": 142530000,
+      "output": 690000,
+      "reasoning": 190000,
+      "requests": 1205,
+      "savedCostUsd": 288.24,
+      "successRequests": 1188,
+      "total": 143220000
+    },
+    "byAccount": [
+      {
+        "account": "atlas",
+        "cached": 51000000,
+        "email": "atlas@example.com",
+        "estimatedCostUsd": 20.19,
+        "input": 61700000,
+        "output": 300000,
+        "requests": 493,
+        "total": 62000000
+      },
+      {
+        "account": "harbor",
+        "cached": 35000000,
+        "email": "harbor@example.com",
+        "estimatedCostUsd": 15,
+        "input": 40810000,
+        "output": 190000,
+        "requests": 345,
+        "total": 41000000
+      },
+      {
+        "account": "luna",
+        "cached": 25000000,
+        "email": "luna@example.com",
+        "estimatedCostUsd": 9,
+        "input": 27600000,
+        "output": 100000,
+        "requests": 250,
+        "total": 27700000
+      },
+      {
+        "account": "cedar",
+        "cached": 10216000,
+        "email": "cedar@example.com",
+        "estimatedCostUsd": 4,
+        "input": 12420000,
+        "output": 100000,
+        "requests": 117,
+        "total": 12520000
+      }
+    ],
+    "byModel": [
+      {
+        "cached": 85000000,
+        "estimatedCostUsd": 36,
+        "input": 99500000,
+        "model": "sample-pro",
+        "output": 500000,
+        "reasoning": 140000,
+        "requests": 810,
+        "savedCostUsd": 210,
+        "total": 100000000
+      },
+      {
+        "cached": 36216000,
+        "estimatedCostUsd": 12.19,
+        "input": 43030000,
+        "model": "sample-mini",
+        "output": 190000,
+        "reasoning": 50000,
+        "requests": 395,
+        "savedCostUsd": 78.24,
+        "total": 43220000
+      }
+    ],
+    "month": {
+      "cached": 121216000,
+      "estimatedCostUsd": 48.19,
+      "input": 142530000,
+      "output": 690000,
+      "reasoning": 190000,
+      "requests": 1205,
+      "savedCostUsd": 288.24,
+      "successRequests": 1188,
+      "total": 143220000
+    },
+    "recentRequests": [
+      {
+        "account": "harbor",
+        "cached": 760,
+        "estimatedCostUsd": 0.012,
+        "failed": false,
+        "id": "demo-174",
+        "input": 1520,
+        "model": "sample-pro",
+        "output": 380,
+        "provider": "codex",
+        "reasoning": 40,
+        "total": 1900,
+        "tsMs": 1798195085792
+      },
+      {
+        "account": "cedar",
+        "cached": 0,
+        "estimatedCostUsd": 0.004,
+        "failed": false,
+        "id": "demo-173",
+        "input": 700,
+        "model": "sample-mini",
+        "output": 100,
+        "provider": "codex",
+        "reasoning": 0,
+        "total": 800,
+        "tsMs": 1798194995792
+      },
+      {
+        "account": "harbor",
+        "cached": 0,
+        "estimatedCostUsd": 0,
+        "failed": true,
+        "id": "demo-172",
+        "input": 0,
+        "model": "sample-pro",
+        "output": 0,
+        "provider": "codex",
+        "reasoning": 0,
+        "total": 0,
+        "tsMs": 1798194815792
+      }
+    ],
+    "timeline": [
+      {
+        "bucket": "04:00",
+        "model": "sample-pro",
+        "requests": 25,
+        "total": 2792500
+      },
+      {
+        "bucket": "06:00",
+        "model": "sample-pro",
+        "requests": 5,
+        "total": 558500
+      },
+      {
+        "bucket": "08:00",
+        "model": "sample-pro",
+        "requests": 3,
+        "total": 335100
+      },
+      {
+        "bucket": "10:00",
+        "model": "sample-pro",
+        "requests": 15,
+        "total": 1675500
+      },
+      {
+        "bucket": "12:00",
+        "model": "sample-pro",
+        "requests": 21,
+        "total": 2345700
+      },
+      {
+        "bucket": "14:00",
+        "model": "sample-pro",
+        "requests": 8,
+        "total": 893600
+      },
+      {
+        "bucket": "16:00",
+        "model": "sample-pro",
+        "requests": 18,
+        "total": 2010600
+      },
+      {
+        "bucket": "18:00",
+        "model": "sample-pro",
+        "requests": 33,
+        "total": 3686500
+      }
+    ],
+    "today": {
+      "cached": 12910000,
+      "estimatedCostUsd": 5.42,
+      "input": 14230000,
+      "output": 68000,
+      "reasoning": 18200,
+      "requests": 128,
+      "savedCostUsd": 31.8,
+      "successRequests": 126,
+      "total": 14298000
+    },
+    "week": {
+      "cached": 54216000,
+      "estimatedCostUsd": 21.19,
+      "input": 62530000,
+      "output": 295000,
+      "reasoning": 82000,
+      "requests": 512,
+      "savedCostUsd": 124.5,
+      "successRequests": 504,
+      "total": 62825000
+    }
+  },
+  "updatedAt": 1798195115.792714
+}

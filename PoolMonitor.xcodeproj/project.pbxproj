@@ -1,0 +1,467 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AAC000000000000000000001 /* summary.json in Resources */ = {isa = PBXBuildFile; fileRef = AAC000000000000000000003; };
+		AAC000000000000000000002 /* summary.json in Resources */ = {isa = PBXBuildFile; fileRef = AAC000000000000000000003; };
+		AA0000000000000000000065 /* PoolMonitorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001; };
+		AA0000000000000000000066 /* QuotaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002; };
+		AA0000000000000000000067 /* UsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003; };
+		AA0000000000000000000068 /* AccountsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004; };
+		AA000000000000000000006D /* ProxyWorkbenchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000A; };
+		AA0000000000000000000069 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005; };
+		AA000000000000000000006A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006; };
+		AA000000000000000000006B /* GreenBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007; };
+		AA00000000000000000000A1 = {isa = PBXBuildFile; fileRef = AA000000000000000000003D; };
+		AA00000000000000000000A2 = {isa = PBXBuildFile; fileRef = AA000000000000000000003E; };
+		AA00000000000000000000A3 = {isa = PBXBuildFile; fileRef = AA000000000000000000003F; };
+		AA00000000000000000000A4 = {isa = PBXBuildFile; fileRef = AA0000000000000000000040; };
+		AA000000000000000000006E /* PoolMonitorWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000010; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AA00000000000000000000C9 /* PoolMonitorWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000009; };
+		AA00000000000000000000CD /* WidgetAccountActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015; };
+		AA00000000000000000000CE /* PoolWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000016; };
+		AA00000000000000000000CA /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006; };
+		AA00000000000000000000CB /* GreenBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007; };
+		AA0000000000000000000080 /* PoolLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000020; };
+		AA0000000000000000000081 /* PoolPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021; };
+		AA0000000000000000000083 /* PoolNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000024; };
+		AA0000000000000000000082 /* PoolRegions.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA00000000000000000001AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA00000000000000000001F4;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000192;
+			remoteInfo = PoolMonitorWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA000000000000000000019E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA000000000000000000006E,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		AAC000000000000000000003 /* summary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "docs/examples/summary.json"; sourceTree = SOURCE_ROOT; };
+		AA0000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoolMonitorApp.swift; sourceTree = "<group>"; };
+		AA0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsView.swift; sourceTree = "<group>"; };
+		AA000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyWorkbenchView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		AA0000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreenBarView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoolMonitorWidget.swift; sourceTree = "<group>"; };
+		AA0000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetAccountActivity.swift; sourceTree = "<group>"; };
+		AA0000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoolWidgetViews.swift; sourceTree = "<group>"; };
+		AA000000000000000000003D = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon60x60@2x.png"; sourceTree = "<group>"; };
+		AA000000000000000000003E = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon60x60@3x.png"; sourceTree = "<group>"; };
+		AA000000000000000000003F = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon76x76@2x~ipad.png"; sourceTree = "<group>"; };
+		AA0000000000000000000040 = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icons/AppIcon1024x1024.png"; sourceTree = "<group>"; };
+		AA000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PoolMonitor.entitlements; sourceTree = "<group>"; };
+		AA000000000000000000000E = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PoolMonitorWidget.entitlements; sourceTree = "<group>"; };
+		AA000000000000000000000F = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PoolMonitor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000010 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PoolMonitorWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PoolLayout.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000021 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PoolPage.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000024 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PoolNavigation.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000022 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "PoolRegions.m"; sourceTree = "<group>"; };
+		AA0000000000000000000023 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "PoolMonitor-Bridging-Header.h"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA000000000000000000019C = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA00000000000000000001A6 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA000000000000000000012D = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000012E,
+				AA000000000000000000012F,
+				AA0000000000000000000130,
+				AA0000000000000000000131,
+				AAC000000000000000000003,
+			);
+			sourceTree = "<group>";
+		};
+		AA000000000000000000012E = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000001,
+				AA0000000000000000000020,
+				AA0000000000000000000021,
+				AA0000000000000000000024,
+				AA0000000000000000000022,
+				AA0000000000000000000023,
+				AA0000000000000000000002,
+				AA0000000000000000000003,
+				AA0000000000000000000004,
+				AA000000000000000000000A,
+				AA0000000000000000000005,
+				AA000000000000000000003D,
+				AA000000000000000000003E,
+				AA000000000000000000003F,
+				AA0000000000000000000040,
+				AA000000000000000000000B,
+				AA000000000000000000000D,
+			);
+			path = PoolMonitor;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000012F = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000009,
+				AA0000000000000000000015,
+				AA0000000000000000000016,
+				AA000000000000000000000C,
+				AA000000000000000000000E,
+			);
+			path = PoolMonitorWidget;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000130 = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000006,
+				AA0000000000000000000007,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000131 = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000000F,
+				AA0000000000000000000010,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0000000000000000000191 /* PoolMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000001FF;
+			buildPhases = (
+				AA000000000000000000019B,
+				AA000000000000000000019C,
+				AA000000000000000000019D,
+				AA000000000000000000019E,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA00000000000000000001AE,
+			);
+			name = PoolMonitor;
+			productName = PoolMonitor;
+			productReference = AA000000000000000000000F;
+			productType = "com.apple.product-type.application";
+		};
+		AA0000000000000000000192 /* PoolMonitorWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000209;
+			buildPhases = (
+				AA00000000000000000001A5,
+				AA00000000000000000001A6,
+				AA00000000000000000001A7,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PoolMonitorWidget;
+			productName = PoolMonitorWidget;
+			productReference = AA0000000000000000000010;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA00000000000000000001F4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AA0000000000000000000191 = {
+						ProvisioningStyle = Automatic;
+					};
+					AA0000000000000000000192 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = AA00000000000000000001F5;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+			);
+			mainGroup = AA000000000000000000012D;
+			productRefGroup = AA0000000000000000000131;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0000000000000000000191,
+				AA0000000000000000000192,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA000000000000000000019D = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAC000000000000000000001,
+				AA00000000000000000000A1,
+				AA00000000000000000000A2,
+				AA00000000000000000000A3,
+				AA00000000000000000000A4,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA00000000000000000001A7 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AAC000000000000000000002,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA000000000000000000019B = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000065,
+				AA0000000000000000000080,
+				AA0000000000000000000081,
+				AA0000000000000000000083,
+				AA0000000000000000000082,
+				AA0000000000000000000066,
+				AA0000000000000000000067,
+				AA0000000000000000000068,
+				AA000000000000000000006D,
+				AA0000000000000000000069,
+				AA000000000000000000006A,
+				AA000000000000000000006B,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA00000000000000000001A5 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA00000000000000000000C9,
+				AA00000000000000000000CD,
+				AA00000000000000000000CE,
+				AA00000000000000000000CA,
+				AA00000000000000000000CB,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA00000000000000000001AE = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000192;
+			targetProxy = AA00000000000000000001AF;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AA00000000000000000001F6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				POOLMONITOR_APP_ID = com.example.poolmonitor;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA00000000000000000001F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				POOLMONITOR_APP_ID = com.example.poolmonitor;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA0000000000000000000200 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PoolMonitor/PoolMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 29;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PoolMonitor/Info.plist;
+				SWIFT_OBJC_BRIDGING_HEADER = "PoolMonitor/PoolMonitor-Bridging-Header.h";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.5.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POOLMONITOR_APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000201 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PoolMonitor/PoolMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 29;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PoolMonitor/Info.plist;
+				SWIFT_OBJC_BRIDGING_HEADER = "PoolMonitor/PoolMonitor-Bridging-Header.h";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 4.5.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POOLMONITOR_APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA000000000000000000020A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PoolMonitorWidget/PoolMonitorWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 29;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PoolMonitorWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 4.5.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POOLMONITOR_APP_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA000000000000000000020B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PoolMonitorWidget/PoolMonitorWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 29;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PoolMonitorWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 4.5.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(POOLMONITOR_APP_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA00000000000000000001F5 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000001F6,
+				AA00000000000000000001F7,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000001FF = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000200,
+				AA0000000000000000000201,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000000000000000000209 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000000000000000000020A,
+				AA000000000000000000020B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA00000000000000000001F4;
+}

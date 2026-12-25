@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PoolMonitor · 离线请求排查演示</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink:var(--foreground,light-dark(#12272e,#eef7f8));
+  --sub:color-mix(in srgb,var(--muted-foreground,light-dark(#50626c,#b4c4ca)) 74%,var(--ink));
+  --rule:var(--border,light-dark(#d7e2e5,#3c4d53));
+  --pane:var(--card,light-dark(#f6f9fa,#192529));
+  --ok:color-mix(in srgb,var(--success,light-dark(#00765b,#66dfb2)) 61%,var(--ink));
+  --bad:color-mix(in srgb,var(--destructive,light-dark(#bd3535,#ff837c)) 75%,var(--ink));
+  --radius-local:var(--radius,14px);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.6 var(--font-sans,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
+main{width:100%;max-width:900px;margin:0 auto}
+.top,.tools,.head,.title,.meta,.row,.foot,.status,.stats{display:flex;align-items:center;gap:9px}
+.top,.row,.head,.foot,.stats{justify-content:space-between}
+.top{padding:8px 0 14px;flex-wrap:wrap}
+.meta{font-size:12px;color:var(--sub)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:15px;color:var(--ink)}
+svg{flex-shrink:0;color:var(--ok)}
+.grid{display:grid;grid-template-columns: minmax(180px, 0.86fr) minmax(330px,1.6fr);gap:24px}
+aside{align-self:start}
+h1{font-size:clamp(19px,3.1vw,25px);line-height:1.4;letter-spacing:-.4px;margin:5px 0 12px}
+p{margin:0}
+.intro{color:var(--sub);font-size:13px}
+ol{padding:0;list-style:none;display:grid;gap:13px;margin:22px 0}
+li{display:flex;gap:9px;align-items:center;color:var(--sub);font-size:13px}
+.num{display:grid;place-items:center;border:1px solid var(--rule);font:600 12px/1 var(--font-mono,monospace);width:23px;height:23px;flex-shrink:0;border-radius:50%}
+li.current{color:var(--ink);font-weight:600}
+li.current .num,li.done .num{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);border-color:color-mix(in srgb,var(--ok) 45%,var(--rule))}
+#fill{color:var(--ok);font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+#reset,#back{font-size:13px;color:var(--ok);font-weight:600;min-height:32px}
+section{padding:16px;border-radius:var(--radius-local);background:var(--pane);border:1px solid var(--rule);min-width:0}
+.head{margin-bottom:12px}
+.head strong{font-size:16px}
+.head span{font-size:12px;color:var(--sub)}
+.tools{margin-bottom:10px}
+input[type=search],#failed{border:1px solid var(--rule);border-radius:9px;min-height:40px;background:transparent}
+input[type=search]{min-width:0;flex:1;padding:6px 11px;font-size:14px}
+input::placeholder{color:var(--sub)}
+#failed{flex-shrink:0;padding:6px 12px;font-size:13px;font-weight:600}
+#failed[aria-pressed=true]{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.row{width:100%;padding:13px 3px;text-align:left;border-top:1px solid var(--rule)}
+.row:hover{background:color-mix(in srgb,var(--ok) 6%,transparent)}
+.row b{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.status{font-size:12px;gap:5px;color:var(--ok);white-space:nowrap}
+.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.error{color:var(--bad)}
+.side{display:flex;align-items:center;gap:14px;text-align:right}
+.small{display:block;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.chevron{font-size:19px;color:var(--sub)}
+.foot{padding:10px 0 4px;gap:12px}
+#hint{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+#reset{flex-shrink:0}
+.stats{border-top:1px solid var(--rule);padding:7px 0;font-size:13px}
+.stats span:first-child{color:var(--sub)}
+.stats b{font-weight:600;text-align:right}
+#empty{padding:18px 0 5px;font-size:13px}
+#detail .head{margin-bottom:8px}
+#detail .head strong{font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:580px){
+  .grid{grid-template-columns:1fr;gap:12px}
+  aside h1{margin:0 0 5px}
+  ol{display:flex;gap:6px 14px;flex-wrap:wrap;margin:12px 0 0}
+  li{gap:5px;font-size:12px}
+  .num{width:18px;height:18px;font-size:11px}
+  .side{gap:7px}.title{gap:6px}.meta{font-size:11px}
+  .top{padding-bottom:9px}.row{padding:12px 1px}
+  input[type=search]{font-size:16px}
+}
+@media (max-width:344px){.title{display:grid;gap:2px}.head strong{font-size:14px}.top{gap:2px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="meta"><span class="brand"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h16M3 12h11M3 19h18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.7"/></svg>PoolMonitor</span><span>用量 / 请求明细</span></div>
+    <span class="meta">离线示例 · 3 条请求</span>
+  </header>
+  <div class="grid">
+    <aside>
+      <h1>找出 harbor 的失败请求</h1>
+      <p class="intro">点下方账号名，筛出失败记录，再打开详情核对请求 ID。</p>
+      <ol>
+        <li id="s1"><span class="num">1</span><span>搜索 <button type="button" id="fill" aria-label="把 harbor 填入搜索框">harbor</button></span></li>
+        <li id="s2"><span class="num">2</span>点「仅失败」</li>
+        <li id="s3"><span class="num">3</span>打开记录</li>
+      </ol>
+    </aside>
+    <section aria-label="请求浏览器">
+      <div id="list">
+        <div class="head"><strong>请求明细</strong><span id="count" aria-live="polite"></span></div>
+        <div class="tools">
+          <input type="search" id="query" placeholder="搜索模型或子号" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="搜索模型或子号">
+          <button type="button" id="failed" aria-pressed="false">仅失败</button>
+        </div>
+        <div id="rows"></div>
+        <p id="empty" hidden>没有匹配的请求。试试清空搜索框，或关闭「仅失败」。</p>
+      </div>
+      <div id="detail" hidden>
+        <div class="head"><strong>请求详情</strong><button id="back" type="button">返回列表</button></div>
+        <div id="facts"></div>
+      </div>
+      <noscript>交互演示需要 JavaScript。也可以直接查看操作手册中的静态截图。</noscript>
+    </section>
+  </div>
+  <footer class="foot"><p id="hint" role="status"></p><button id="reset" type="button">重新演示</button></footer>
+</main>
+<script>
+"use strict";
+const records = [
+  {id:"demo-174",account:"harbor",model:"sample-pro",time:"18:38:05",failed:false,total:1900,cached:760},
+  {id:"demo-173",account:"cedar",model:"sample-mini",time:"18:36:35",failed:false,total:800,cached:0},
+  {id:"demo-172",account:"harbor",model:"sample-pro",time:"18:33:35",failed:true,total:0,cached:0}
+];
+const el = id => document.getElementById(id);
+let selected = null;
+let previous = null;
+function node(parent,tag,cls,content) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (content !== undefined) n.textContent = content;
+  parent.append(n);
+  return n;
+}
+function render(){
+  const term = el("query").value.trim().toLowerCase();
+  const filtered = el("failed").getAttribute("aria-pressed") === "true";
+  const matches = records.filter(r=>(!filtered||r.failed) && (r.account.includes(term)||r.model.includes(term)));
+  el("rows").replaceChildren();
+  el("count").textContent = matches.length + " 条匹配";
+  el("list").hidden = !!selected;
+  el("detail").hidden = !selected;
+  el("empty").hidden = matches.length > 0;
+  const done = [term==="harbor",filtered,selected?.id==="demo-172"];
+  const next = done.indexOf(false);
+  done.forEach((yes,i)=>{
+    const step = el("s"+(i+1));
+    step.className = yes ? "done" : next===i ? "current" : "";
+    step.firstElementChild.textContent = yes ? "✓" : String(i+1);
+    if(next===i) step.setAttribute("aria-current","step"); else step.removeAttribute("aria-current");
+  });
+  matches.forEach(r=>{
+    const b = node(el("rows"),"button","row");
+    b.type="button"; b.id="record-"+r.id;
+    const left = node(b,"span");
+    const title = node(left,"span","title");
+    node(title,"b","",r.model);
+    node(title,"span",r.failed?"status error":"status",r.failed?"失败":"成功");
+    node(left,"span","small","CODEX · "+r.account);
+    const right = node(b,"span","side");
+    const figures = node(right,"span");
+    node(figures,"span","small",r.time);
+    node(figures,"span","small",r.total.toLocaleString("en-US")+" Token");
+    node(right,"span","chevron","›").setAttribute("aria-hidden","true");
+    b.onclick=()=>{previous=b.id;selected=r;render();el("back").focus();};
+  });
+  if(selected){
+    const r=selected;
+    el("facts").replaceChildren();
+    for(const [key,val] of [["状态",r.failed?"失败":"成功"],["模型",r.model],["调度子号",r.account],["请求时间",r.time],["请求 ID",r.id],["总 Token",r.total.toLocaleString("en-US")],["缓存读取",r.cached]]){
+      const row = node(el("facts"),"div","stats");
+      node(row,"span","",key);
+      node(row,"b",key==="状态"?(r.failed?"status error":"status"):"",String(val));
+    }
+  }
+  el("hint").textContent=selected
+    ? selected.failed ? "已找到 demo-172。harbor 随后又成功请求了一次，因此仍属于近期活跃账号。" : "这条记录成功了。返回列表，打开带红点的失败记录。"
+    : !matches.length ? "当前筛选没有结果。" : done[0] && filtered ? "只剩 1 条失败记录。点它查看请求 ID。" : done[0] ? "harbor 有 2 条记录，成功和失败各 1 条。" : "演示只使用本地虚构数据，无需连接服务器。";
+}
+el("query").addEventListener("input",render);
+el("failed").onclick=()=>{const b=el("failed");b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));render();};
+el("fill").onclick=()=>{selected=null;el("query").value="harbor";render();el("failed").focus();};
+el("back").onclick=()=>{selected=null;render();(el(previous)||el("query")).focus();};
+el("reset").onclick=()=>{selected=null;el("query").value="";el("failed").setAttribute("aria-pressed","false");render();el("fill").focus();};
+document.addEventListener("keydown",evt=>{if(evt.key==="Escape"&&selected)el("back").click();});
+render();
+</script>
+</body>
+</html>
